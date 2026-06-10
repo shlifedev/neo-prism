@@ -332,6 +332,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
+name = "demo_ecs"
+version = "0.1.0"
+dependencies = [
+ "np",
+]
+
+[[package]]
 name = "demo_window"
 version = "0.1.0"
 dependencies = [
@@ -876,6 +883,7 @@ version = "0.1.0"
 dependencies = [
  "np_app",
  "np_core",
+ "np_ecs",
  "np_gpu",
  "np_math",
  "np_platform",
@@ -894,6 +902,13 @@ dependencies = [
 [[package]]
 name = "np_core"
 version = "0.1.0"
+
+[[package]]
+name = "np_ecs"
+version = "0.1.0"
+dependencies = [
+ "np_math",
+]
 
 [[package]]
 name = "np_gpu"

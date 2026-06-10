@@ -12,6 +12,7 @@ repository = "https://github.com/shlifedev/neo-prism"
 [workspace.dependencies]
 # internal
 np_core = { path = "crates/np_core" }
+np_ecs = { path = "crates/np_ecs" }
 np_math = { path = "crates/np_math" }
 np_platform = { path = "crates/np_platform" }
 np_gpu = { path = "crates/np_gpu" }

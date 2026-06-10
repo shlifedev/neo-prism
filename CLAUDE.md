@@ -6,9 +6,9 @@ OS/CPU와 무관하게 비트 단위로 동일해야 한다.
 
 - 전체 로드맵: `docs/PLAN.md` (M0–M10+)
 - 진행 방식: **마일스톤 하나씩 순서대로.** 한 번에 여러 마일스톤을 만들지 않는다.
-- 현재 상태: M1 완료 (np_math — Fx/FxVec2/FxRect/Pcg32/CORDIC, 골든 해시 테스트).
+- 현재 상태: M2 완료 (np_ecs — sparse-set ECS, 600틱 결정론 골든 해시).
   CI는 아직 미실행: 원격에 푸시하지 않기로 함(사용자 결정). 첫 푸시 시 3-OS 매트릭스가 자동 실행된다.
-- 다음: M2 (ECS 코어 np_ecs)
+- 다음: M3 (루프 + 화면 — 고정 타임스텝, TickInput, Extract, 스프라이트 배처, 리플레이)
 
 ## 불변 규약 (위반 금지)
 
@@ -51,8 +51,9 @@ cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 
 | 크레이트 | 책임 | 비고 |
 |---|---|---|
-| np_core | 공통 기반 타입 | M2에서 Entity/Handle 추가 |
+| np_core | 공통 기반 타입 | 현재 빈 골격 (Entity는 np_ecs에 둠 — 플랜에서 변경) |
 | np_math | 결정론 수학: Fx(Q32.32)/FxVec2/FxRect/Pcg32/CORDIC | f32/f64 금지 (clippy.toml + deny(float_arithmetic)) |
+| np_ecs | 자작 ECS: Entity/SparseSet/World/Query/Commands/Events/Schedule | 쿼리는 콜백 방식(for_each), 첫 파라미터가 드라이버. 구조 변경은 Commands로 |
 | np_platform | winit 래퍼 (윈도우/이벤트 루프) | winit 타입 비유출 |
 | np_gpu | wgpu 래퍼 (디바이스/서피스/오프스크린 readback) | wgpu 타입 비유출 |
 | np_app | 실행 루프 배선 (platform + gpu) | `NP_EXIT_AFTER_FRAMES` 지원 |
