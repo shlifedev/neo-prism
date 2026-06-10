@@ -1,0 +1,13 @@
+[package]
+name = "np_math"
+description = "neo-prism 결정론적 시뮬레이션 수학 — Q32.32 고정소수점"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+fixed.workspace = true
+
+[lints]
+workspace = true

@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 np_core.workspace = true
+np_math.workspace = true
 np_platform.workspace = true
 np_gpu.workspace = true
 np_app.workspace = true

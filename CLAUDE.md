@@ -6,9 +6,9 @@ OS/CPU와 무관하게 비트 단위로 동일해야 한다.
 
 - 전체 로드맵: `docs/PLAN.md` (M0–M10+)
 - 진행 방식: **마일스톤 하나씩 순서대로.** 한 번에 여러 마일스톤을 만들지 않는다.
-- 현재 상태: M0 완료 (로컬 검증 — fmt/clippy/test/데모 스모크 통과).
+- 현재 상태: M1 완료 (np_math — Fx/FxVec2/FxRect/Pcg32/CORDIC, 골든 해시 테스트).
   CI는 아직 미실행: 원격에 푸시하지 않기로 함(사용자 결정). 첫 푸시 시 3-OS 매트릭스가 자동 실행된다.
-- 다음: M1 (결정론 수학 np_math)
+- 다음: M2 (ECS 코어 np_ecs)
 
 ## 불변 규약 (위반 금지)
 
@@ -34,7 +34,9 @@ OS/CPU와 무관하게 비트 단위로 동일해야 한다.
 
 ## 좌표/단위 규약 (결정 시 여기에 누적 기록)
 - World: Y-up, 미터 단위 (`pixels_per_unit`은 렌더 설정) — M3에서 적용
-- `Fx` = Q32.32 (i64 기반), 산술은 `fixed` 크레이트, 초월함수(sqrt/sin/cos/atan2)는 자체 구현 — M1에서 적용
+- `Fx` = Q32.32 (i64 기반), 산술은 `fixed` 크레이트, 초월함수(sqrt=isqrt, sin/cos/atan2=CORDIC 33회)는 자체 구현 (np_math)
+- 제곱 안전 범위: 좌표 |값| ≤ 46340 (length/dot이 오버플로하지 않는 한계) — 월드 설계 시 준수
+- np_math의 골든 해시(tests/determinism.rs GOLDEN)는 수학 동작의 의도적 변경 시에만 갱신, 커밋 메시지에 사유 명시
 
 ## 검증 (작업 완료 선언 전 필수)
 
@@ -50,6 +52,7 @@ cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 | 크레이트 | 책임 | 비고 |
 |---|---|---|
 | np_core | 공통 기반 타입 | M2에서 Entity/Handle 추가 |
+| np_math | 결정론 수학: Fx(Q32.32)/FxVec2/FxRect/Pcg32/CORDIC | f32/f64 금지 (clippy.toml + deny(float_arithmetic)) |
 | np_platform | winit 래퍼 (윈도우/이벤트 루프) | winit 타입 비유출 |
 | np_gpu | wgpu 래퍼 (디바이스/서피스/오프스크린 readback) | wgpu 타입 비유출 |
 | np_app | 실행 루프 배선 (platform + gpu) | `NP_EXIT_AFTER_FRAMES` 지원 |

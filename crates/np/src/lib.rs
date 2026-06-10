@@ -6,6 +6,7 @@
 pub use np_app as app;
 pub use np_core as core;
 pub use np_gpu as gpu;
+pub use np_math as math;
 pub use np_platform as platform;
 
 pub mod prelude {
@@ -13,5 +14,6 @@ pub mod prelude {
 
     pub use np_app::{AppConfig, AppError, run};
     pub use np_gpu::Rgba;
+    pub use np_math::{Fx, FxRect, FxVec2, Pcg32};
     pub use np_platform::WindowConfig;
 }
