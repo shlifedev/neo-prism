@@ -1,0 +1,55 @@
+# neo-prism
+
+결정론적(deterministic) ECS 게임엔진 + ECS 프레임워크. Rust, 데스크톱 Win/macOS/Linux.
+게임은 이 엔진 위에서 ECS로 작성된다. 시뮬레이션은 크로스플랫폼 락스텝 멀티플레이가 가능하도록
+OS/CPU와 무관하게 비트 단위로 동일해야 한다.
+
+- 전체 로드맵: `docs/PLAN.md` (M0–M10+)
+- 진행 방식: **마일스톤 하나씩 순서대로.** 한 번에 여러 마일스톤을 만들지 않는다.
+- 현재 상태: M0 (골격 + 윈도우/클리어컬러) 진행 중
+
+## 불변 규약 (위반 금지)
+
+### 결정론
+- 시뮬레이션 크레이트(추후 np_math, np_physics, np_ecs 상태)에서 **f32/f64 금지** — `Fx`(Q32.32 고정소수점)만 사용
+- 시뮬레이션에서 **HashMap/HashSet 순회 금지** (해시 시드가 프로세스마다 달라 순서가 비결정적) — Vec/BTreeMap 사용
+- 시뮬레이션에서 시스템 시간/스레드/IO/환경변수 접근 금지 — 입력은 오직 `TickInput`으로
+- RNG는 자체 PCG32, 시드는 시뮬레이션 상태의 일부
+
+### 의존 방향 (단방향, 비순환)
+- np_render는 ECS를 모른다 — `FrameData`(f32 draw list)를 입력받는 함수형 인터페이스
+- np_physics는 np_math만 의존 (OS/IO 무접촉, 100% headless)
+- **winit 타입은 np_platform 밖으로, wgpu 타입은 np_gpu 밖으로 새지 않는다.**
+  크레이트 간 윈도우 통화(currency)는 `raw-window-handle` 트레이트뿐이다.
+- 시뮬레이션(Fx) → 렌더(f32) 변환은 np_app의 Extract 단계에서만
+
+### 코드 규칙
+- 전 크레이트 `unsafe_code = "forbid"` (workspace lints로 강제)
+- 라이브러리 코드에서 `unwrap`/`panic!` 금지 — thiserror 에러 enum으로 전파. 불변식 위반은 `debug_assert!`
+- 외부 크레이트 버전은 루트 Cargo.toml `workspace.dependencies`에서만 핀. 업그레이드는 전용 PR로만 (Cargo.lock 커밋됨)
+- 모든 public API에 rustdoc (`missing_docs = warn` + CI `-D warnings`)
+- 각 크레이트 lib.rs 상단에 "이 크레이트의 책임 / 절대 의존하면 안 되는 것"을 문서 주석으로 명시
+
+## 좌표/단위 규약 (결정 시 여기에 누적 기록)
+- World: Y-up, 미터 단위 (`pixels_per_unit`은 렌더 설정) — M3에서 적용
+- `Fx` = Q32.32 (i64 기반), 산술은 `fixed` 크레이트, 초월함수(sqrt/sin/cos/atan2)는 자체 구현 — M1에서 적용
+
+## 검증 (작업 완료 선언 전 필수)
+
+```sh
+cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
+```
+
+- 데모 스모크: `NP_EXIT_AFTER_FRAMES=60 cargo run -p demo_window` (60프레임 후 자동 종료)
+- CI: 3-OS 매트릭스에서 헤드리스 GPU 테스트 실행 (Linux=lavapipe, Windows=WARP, macOS=Metal)
+
+## 크레이트 맵
+
+| 크레이트 | 책임 | 비고 |
+|---|---|---|
+| np_core | 공통 기반 타입 | M2에서 Entity/Handle 추가 |
+| np_platform | winit 래퍼 (윈도우/이벤트 루프) | winit 타입 비유출 |
+| np_gpu | wgpu 래퍼 (디바이스/서피스/오프스크린 readback) | wgpu 타입 비유출 |
+| np_app | 실행 루프 배선 (platform + gpu) | `NP_EXIT_AFTER_FRAMES` 지원 |
+| np | 우산 크레이트 + prelude | 게임은 이것만 의존 |
+| demos/* | 실행 데모 | np public API만 사용 — API 품질의 리트머스 |

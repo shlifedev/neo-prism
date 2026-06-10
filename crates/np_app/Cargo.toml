@@ -1,0 +1,16 @@
+[package]
+name = "np_app"
+description = "neo-prism 실행 루프 — 플랫폼과 GPU 배선"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+np_platform.workspace = true
+np_gpu.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

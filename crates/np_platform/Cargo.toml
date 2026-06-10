@@ -1,0 +1,16 @@
+[package]
+name = "np_platform"
+description = "neo-prism 플랫폼 계층 — 윈도잉/이벤트 루프 (winit 래퍼)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+winit.workspace = true
+raw-window-handle.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

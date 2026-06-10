@@ -1,0 +1,17 @@
+[package]
+name = "np_gpu"
+description = "neo-prism GPU 계층 — 디바이스/서피스/readback (wgpu 래퍼)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+wgpu.workspace = true
+raw-window-handle.workspace = true
+pollster.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

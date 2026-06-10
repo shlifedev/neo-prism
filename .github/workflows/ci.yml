@@ -1,0 +1,44 @@
+# 3-OS 매트릭스 CI — Mac 단독 개발 환경에서 Windows/Linux를 검증하는 유일한 수단.
+# 헤드리스 GPU 테스트 어댑터: Linux=lavapipe(소프트웨어 Vulkan), Windows=WARP(DX12), macOS=Metal.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Linux deps (winit 빌드 의존성 + lavapipe)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwayland-dev libxkbcommon-dev mesa-vulkan-drivers vulkan-tools
+
+      - name: Format check
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test (헤드리스 GPU 테스트 포함)
+        run: cargo test --workspace
