@@ -15,6 +15,7 @@ np_platform.workspace = true
 np_gpu.workspace = true
 np_render.workspace = true
 np_assets.workspace = true
+np_physics.workspace = true
 np_app.workspace = true
 
 [lints]

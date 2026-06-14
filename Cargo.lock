@@ -347,6 +347,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "demo_physics"
+version = "0.1.0"
+dependencies = [
+ "np",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "demo_physics_many"
+version = "0.1.0"
+dependencies = [
+ "np",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "demo_sprites"
 version = "0.1.0"
 dependencies = [
@@ -992,6 +1008,7 @@ dependencies = [
  "np_gpu",
  "np_input",
  "np_math",
+ "np_physics",
  "np_platform",
  "np_render",
 ]
@@ -1051,6 +1068,13 @@ name = "np_math"
 version = "0.1.0"
 dependencies = [
  "fixed",
+]
+
+[[package]]
+name = "np_physics"
+version = "0.1.0"
+dependencies = [
+ "np_math",
 ]
 
 [[package]]

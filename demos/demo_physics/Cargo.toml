@@ -1,0 +1,14 @@
+[package]
+name = "demo_physics"
+description = "M7 데모 — 고정소수점 sequential impulse 물리 스택"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+np.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,14 @@
+[package]
+name = "demo_physics_many"
+description = "M7 스트레스 데모 — 1500개 고정소수점 물리 엔티티"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+np.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

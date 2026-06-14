@@ -6,12 +6,15 @@ OS/CPU와 무관하게 비트 단위로 동일해야 한다.
 
 - 전체 로드맵: `docs/PLAN.md` (M0–M10+)
 - 진행 방식: **마일스톤 하나씩 순서대로.** 한 번에 여러 마일스톤을 만들지 않는다.
-- 현재 상태: M5 완료.
-  - np_assets: AssetServer/Handle<T>/Asset trait, BytesAsset/TextAsset.
-  - generation 기반 handle 무효화, 수동 reload, 실패 시 기존 자산 유지.
-  - notify 기반 파일 감시 핫 리로드, tempdir 통합 테스트.
-  CI는 아직 미실행: 원격에 푸시하지 않기로 함(사용자 결정). 첫 푸시 시 3-OS 매트릭스가 자동 실행된다.
-- 다음: M6 (물리 P0–P1 — 고정소수점 충돌 감지/AABB/Circle/SAT 기초)
+- 현재 상태: M7 완료.
+  - np_physics: AABB/Circle/ConvexPolygon, SAT narrowphase, contact manifold/persistent contact id.
+  - UniformGrid broadphase, overlap/raycast query, 브루트포스 대조 property test.
+  - Sequential impulse solver, 마찰/반발, warm starting cache.
+  - 10박스 스택 600틱 안정 테스트, 솔버 결정론 골든 해시.
+  - demo_physics: 물리 스택 데모, 60프레임 스모크 통과.
+  - demo_physics_many: 1500개 동적 물리/ECS 엔티티 스트레스 데모, 클릭 버튼으로 100개씩 추가 가능, 60프레임 스모크 통과.
+  CI는 아직 미실행: 원격 푸시 시 3-OS 매트릭스가 자동 실행된다.
+- 다음: M8 (텍스트 + 오디오)
 
 ## 불변 규약 (위반 금지)
 
@@ -48,6 +51,9 @@ cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 ```
 
 - 데모 스모크: `NP_EXIT_AFTER_FRAMES=60 cargo run -p demo_window` (60프레임 후 자동 종료)
+- 물리 데모 스모크: `NP_EXIT_AFTER_FRAMES=60 cargo run -p demo_physics`
+- 대규모 물리 데모 스모크: `NP_EXIT_AFTER_FRAMES=60 cargo run -p demo_physics_many`
+- 대규모 물리 성능 확인: `cargo run --release -p demo_physics_many`
 - CI: 3-OS 매트릭스에서 헤드리스 GPU 테스트 실행 (Linux=lavapipe, Windows=WARP, macOS=Metal)
 
 ## 크레이트 맵
@@ -62,6 +68,7 @@ cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings
 | np_gpu | wgpu 래퍼 (디바이스/서피스/오프스크린 readback/스프라이트 제출) | wgpu 타입 비유출 |
 | np_render | FrameData/Camera2D/스프라이트 배칭/RenderStats | ECS 무의존, f32 렌더 데이터 |
 | np_assets | AssetServer/Handle/파일 핫 리로드 | generation 무효화, notify 기반 reload |
+| np_physics | 고정소수점 2D 물리: 충돌/SAT/broadphase/query/debug lines/sequential impulse | np_math만 의존, f32/f64 금지 |
 | np_app | 실행 루프 배선 (platform + gpu + fixed tick + extract) | `NP_EXIT_AFTER_FRAMES` 지원 |
 | np | 우산 크레이트 + prelude | 게임은 이것만 의존 |
 | demos/* | 실행 데모 | np public API만 사용 — API 품질의 리트머스 |

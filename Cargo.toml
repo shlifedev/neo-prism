@@ -19,6 +19,7 @@ np_platform = { path = "crates/np_platform" }
 np_gpu = { path = "crates/np_gpu" }
 np_render = { path = "crates/np_render" }
 np_assets = { path = "crates/np_assets" }
+np_physics = { path = "crates/np_physics" }
 np_app = { path = "crates/np_app" }
 np = { path = "crates/np" }
 

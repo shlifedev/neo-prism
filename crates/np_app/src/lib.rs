@@ -16,7 +16,8 @@ use np_gpu::{GpuContext, GpuError, Rgba, WindowSurface};
 use np_input::{Button, InputState, Replay, ReplayPlayback, ReplayRecorder, TickInput};
 use np_math::Fx;
 use np_platform::{
-    EventOutcome, KeyCode, NpWindow, PlatformApp, PlatformError, PlatformEvent, WindowConfig,
+    EventOutcome, KeyCode, MouseButton, NpWindow, PlatformApp, PlatformError, PlatformEvent,
+    WindowConfig,
 };
 use np_render::{FrameData, RenderStats};
 
@@ -71,6 +72,68 @@ pub struct FixedTime {
     pub tick: u64,
     /// 고정 틱 간격.
     pub dt: Fx,
+}
+
+/// 현재 프레임의 포인터/마우스 입력 상태.
+///
+/// 이 값은 UI/에디터/데모 입력용이다. 결정론 시뮬레이션 입력은 [`TickInput`]을 사용한다.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct PointerState {
+    /// 커서 X 위치 (물리 픽셀).
+    pub x: i32,
+    /// 커서 Y 위치 (물리 픽셀).
+    pub y: i32,
+    /// 현재 뷰포트 너비 (물리 픽셀).
+    pub viewport_width: u32,
+    /// 현재 뷰포트 높이 (물리 픽셀).
+    pub viewport_height: u32,
+    /// 왼쪽 마우스 버튼이 현재 눌려 있는가.
+    pub left_down: bool,
+    /// 왼쪽 마우스 버튼이 이번 프레임에 눌렸는가.
+    pub left_pressed: bool,
+    /// 왼쪽 마우스 버튼이 이번 프레임에 떼어졌는가.
+    pub left_released: bool,
+}
+
+impl PointerState {
+    /// 빈 포인터 상태.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            x: 0,
+            y: 0,
+            viewport_width: 0,
+            viewport_height: 0,
+            left_down: false,
+            left_pressed: false,
+            left_released: false,
+        }
+    }
+
+    fn set_viewport(&mut self, width: u32, height: u32) {
+        self.viewport_width = width;
+        self.viewport_height = height;
+    }
+
+    fn set_position(&mut self, x: i32, y: i32) {
+        self.x = x;
+        self.y = y;
+    }
+
+    fn set_left_button(&mut self, pressed: bool) {
+        if pressed && !self.left_down {
+            self.left_pressed = true;
+        }
+        if !pressed && self.left_down {
+            self.left_released = true;
+        }
+        self.left_down = pressed;
+    }
+
+    fn clear_transitions(&mut self) {
+        self.left_pressed = false;
+        self.left_released = false;
+    }
 }
 
 /// WGSL 셰이더 핫 리로드 설정.
@@ -225,6 +288,9 @@ impl PlatformApp for EngineApp {
                 }
             },
             PlatformEvent::Keyboard { .. } => EventOutcome::Continue,
+            PlatformEvent::MouseMoved { .. } | PlatformEvent::MouseButton { .. } => {
+                EventOutcome::Continue
+            }
         }
     }
 }
@@ -317,6 +383,7 @@ pub fn run_game(
         window: None,
         input_state: InputState::new(),
         held_keys: BTreeSet::new(),
+        pointer_state: PointerState::new(),
         replay: ReplayState::from_mode(config.replay),
         accumulator: Duration::ZERO,
         last_frame: None,
@@ -343,6 +410,9 @@ fn ensure_m3_resources(world: &mut World, fixed_dt: Fx) {
     if world.resource::<TickInput>().is_none() {
         world.insert_resource(TickInput::neutral(0));
     }
+    if world.resource::<PointerState>().is_none() {
+        world.insert_resource(PointerState::new());
+    }
     if world.resource::<FrameData>().is_none() {
         world.insert_resource(FrameData::new());
     }
@@ -361,6 +431,7 @@ struct GameEngineApp {
     window: Option<NpWindow>,
     input_state: InputState,
     held_keys: BTreeSet<KeyCode>,
+    pointer_state: PointerState,
     replay: ReplayState,
     accumulator: Duration,
     last_frame: Option<Instant>,
@@ -377,6 +448,8 @@ impl GameEngineApp {
         tracing::info!(adapter = %gpu.adapter_summary(), "GPU initialized");
         let (width, height) = window.inner_size();
         let surface = gpu.create_surface(window.clone(), width, height)?;
+        self.pointer_state.set_viewport(width, height);
+        self.world.insert_resource(self.pointer_state);
         self.schedule.run_stage(Stage::Startup, &mut self.world);
         window.request_redraw();
         self.gpu = Some(gpu);
@@ -394,6 +467,7 @@ impl GameEngineApp {
             .min(self.fixed.max_frame_time);
         self.last_frame = Some(now);
 
+        self.world.insert_resource(self.pointer_state);
         self.schedule.run_stage(Stage::Input, &mut self.world);
         self.accumulator += delta;
         self.run_fixed_steps();
@@ -403,6 +477,8 @@ impl GameEngineApp {
         self.schedule.run_stage(Stage::Render, &mut self.world);
         self.process_shader_hot_reload();
         self.render_frame()?;
+        self.pointer_state.clear_transitions();
+        self.world.insert_resource(self.pointer_state);
 
         self.frames_rendered += 1;
         if let Some(limit) = self.exit_after_frames
@@ -549,6 +625,7 @@ impl PlatformApp for GameEngineApp {
                 if let (Some(gpu), Some(surface)) = (&self.gpu, &mut self.surface) {
                     surface.resize(gpu, width, height);
                 }
+                self.pointer_state.set_viewport(width, height);
                 EventOutcome::Continue
             }
             PlatformEvent::RedrawRequested => match self.redraw() {
@@ -560,6 +637,16 @@ impl PlatformApp for GameEngineApp {
             },
             PlatformEvent::Keyboard { key, pressed } => {
                 self.key_event(key, pressed);
+                EventOutcome::Continue
+            }
+            PlatformEvent::MouseMoved { x, y } => {
+                self.pointer_state.set_position(x, y);
+                EventOutcome::Continue
+            }
+            PlatformEvent::MouseButton { button, pressed } => {
+                if button == MouseButton::Left {
+                    self.pointer_state.set_left_button(pressed);
+                }
                 EventOutcome::Continue
             }
         }

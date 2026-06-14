@@ -11,7 +11,7 @@ use raw_window_handle::{
     DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle,
 };
 use winit::application::ApplicationHandler;
-use winit::event::WindowEvent;
+use winit::event::{MouseButton as WinitMouseButton, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop};
 use winit::keyboard::{KeyCode as WinitKeyCode, PhysicalKey};
 
@@ -89,6 +89,33 @@ pub enum PlatformEvent {
         /// 눌림 여부. false면 떼어짐.
         pressed: bool,
     },
+    /// 마우스 커서가 이동했다.
+    MouseMoved {
+        /// 커서 X 위치 (물리 픽셀).
+        x: i32,
+        /// 커서 Y 위치 (물리 픽셀).
+        y: i32,
+    },
+    /// 마우스 버튼 상태가 바뀌었다.
+    MouseButton {
+        /// 플랫폼 독립 마우스 버튼.
+        button: MouseButton,
+        /// 눌림 여부. false면 떼어짐.
+        pressed: bool,
+    },
+}
+
+/// 플랫폼 독립 마우스 버튼.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum MouseButton {
+    /// 왼쪽 버튼.
+    Left,
+    /// 오른쪽 버튼.
+    Right,
+    /// 가운데 버튼.
+    Middle,
+    /// 기타 버튼.
+    Other,
 }
 
 /// 플랫폼 독립 키 코드 (M3 최소 입력 집합).
@@ -202,10 +229,33 @@ impl<A: PlatformApp> ApplicationHandler for WinitAdapter<A> {
                     pressed: event.state.is_pressed(),
                 })
             }
+            WindowEvent::CursorMoved { position, .. } => {
+                self.app.event(PlatformEvent::MouseMoved {
+                    x: position.x.round() as i32,
+                    y: position.y.round() as i32,
+                })
+            }
+            WindowEvent::MouseInput { state, button, .. } => {
+                self.app.event(PlatformEvent::MouseButton {
+                    button: map_mouse_button(button),
+                    pressed: state.is_pressed(),
+                })
+            }
             _ => EventOutcome::Continue,
         };
         if outcome == EventOutcome::Exit {
             event_loop.exit();
+        }
+    }
+}
+
+fn map_mouse_button(button: WinitMouseButton) -> MouseButton {
+    match button {
+        WinitMouseButton::Left => MouseButton::Left,
+        WinitMouseButton::Right => MouseButton::Right,
+        WinitMouseButton::Middle => MouseButton::Middle,
+        WinitMouseButton::Back | WinitMouseButton::Forward | WinitMouseButton::Other(_) => {
+            MouseButton::Other
         }
     }
 }
