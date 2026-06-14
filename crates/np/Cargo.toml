@@ -10,8 +10,11 @@ repository.workspace = true
 np_core.workspace = true
 np_ecs.workspace = true
 np_math.workspace = true
+np_input.workspace = true
 np_platform.workspace = true
 np_gpu.workspace = true
+np_render.workspace = true
+np_assets.workspace = true
 np_app.workspace = true
 
 [lints]

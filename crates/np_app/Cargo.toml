@@ -7,8 +7,13 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+np_ecs.workspace = true
 np_platform.workspace = true
 np_gpu.workspace = true
+np_input.workspace = true
+np_math.workspace = true
+np_render.workspace = true
+notify.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 

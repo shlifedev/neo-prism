@@ -13,6 +13,7 @@ use raw_window_handle::{
 use winit::application::ApplicationHandler;
 use winit::event::WindowEvent;
 use winit::event_loop::{ActiveEventLoop, EventLoop};
+use winit::keyboard::{KeyCode as WinitKeyCode, PhysicalKey};
 
 /// 윈도우 생성 설정.
 #[derive(Debug, Clone)]
@@ -81,6 +82,38 @@ pub enum PlatformEvent {
     CloseRequested,
     /// OS가 다시 그리기를 요청했다.
     RedrawRequested,
+    /// 키보드 버튼 상태가 바뀌었다.
+    Keyboard {
+        /// 플랫폼 독립 키 코드.
+        key: KeyCode,
+        /// 눌림 여부. false면 떼어짐.
+        pressed: bool,
+    },
+}
+
+/// 플랫폼 독립 키 코드 (M3 최소 입력 집합).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum KeyCode {
+    /// 왼쪽 화살표.
+    ArrowLeft,
+    /// 오른쪽 화살표.
+    ArrowRight,
+    /// 위쪽 화살표.
+    ArrowUp,
+    /// 아래쪽 화살표.
+    ArrowDown,
+    /// W.
+    KeyW,
+    /// A.
+    KeyA,
+    /// S.
+    KeyS,
+    /// D.
+    KeyD,
+    /// Space.
+    Space,
+    /// Escape.
+    Escape,
 }
 
 /// 이벤트 처리 후 루프를 계속할지 여부.
@@ -160,11 +193,36 @@ impl<A: PlatformApp> ApplicationHandler for WinitAdapter<A> {
                 height: size.height,
             }),
             WindowEvent::RedrawRequested => self.app.event(PlatformEvent::RedrawRequested),
+            WindowEvent::KeyboardInput { event, .. } => {
+                let Some(key) = map_key(event.physical_key) else {
+                    return;
+                };
+                self.app.event(PlatformEvent::Keyboard {
+                    key,
+                    pressed: event.state.is_pressed(),
+                })
+            }
             _ => EventOutcome::Continue,
         };
         if outcome == EventOutcome::Exit {
             event_loop.exit();
         }
+    }
+}
+
+fn map_key(key: PhysicalKey) -> Option<KeyCode> {
+    match key {
+        PhysicalKey::Code(WinitKeyCode::ArrowLeft) => Some(KeyCode::ArrowLeft),
+        PhysicalKey::Code(WinitKeyCode::ArrowRight) => Some(KeyCode::ArrowRight),
+        PhysicalKey::Code(WinitKeyCode::ArrowUp) => Some(KeyCode::ArrowUp),
+        PhysicalKey::Code(WinitKeyCode::ArrowDown) => Some(KeyCode::ArrowDown),
+        PhysicalKey::Code(WinitKeyCode::KeyW) => Some(KeyCode::KeyW),
+        PhysicalKey::Code(WinitKeyCode::KeyA) => Some(KeyCode::KeyA),
+        PhysicalKey::Code(WinitKeyCode::KeyS) => Some(KeyCode::KeyS),
+        PhysicalKey::Code(WinitKeyCode::KeyD) => Some(KeyCode::KeyD),
+        PhysicalKey::Code(WinitKeyCode::Space) => Some(KeyCode::Space),
+        PhysicalKey::Code(WinitKeyCode::Escape) => Some(KeyCode::Escape),
+        PhysicalKey::Code(_) | PhysicalKey::Unidentified(_) => None,
     }
 }
 

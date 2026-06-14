@@ -1,0 +1,12 @@
+[package]
+name = "np_input"
+description = "neo-prism 입력 계층 — raw 입력 상태를 결정론적 TickInput으로 변환"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

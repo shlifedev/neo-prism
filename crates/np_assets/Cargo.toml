@@ -1,0 +1,15 @@
+[package]
+name = "np_assets"
+description = "neo-prism 자산 계층 — AssetServer, typed Handle, 파일 핫 리로드"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+notify.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

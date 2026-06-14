@@ -14,8 +14,11 @@ repository = "https://github.com/shlifedev/neo-prism"
 np_core = { path = "crates/np_core" }
 np_ecs = { path = "crates/np_ecs" }
 np_math = { path = "crates/np_math" }
+np_input = { path = "crates/np_input" }
 np_platform = { path = "crates/np_platform" }
 np_gpu = { path = "crates/np_gpu" }
+np_render = { path = "crates/np_render" }
+np_assets = { path = "crates/np_assets" }
 np_app = { path = "crates/np_app" }
 np = { path = "crates/np" }
 
@@ -25,6 +28,7 @@ winit = "0.30.13"
 wgpu = "29.0.3"
 raw-window-handle = "0.6"
 pollster = "0.4"
+notify = "8"
 thiserror = "2.0"
 tracing = "0.1"
 tracing-subscriber = "0.3"
